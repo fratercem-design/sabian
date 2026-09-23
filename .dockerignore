@@ -8,7 +8,8 @@ npm-debug.log*
 .env.*
 !.env.example
 e2e
-test-fixtures
+# test-fixtures stays in the context: next build type-checks the test and
+# script files that import from it, so excluding it fails the build.
 docs
 outputs
 playwright-report
