@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Standalone output: the Docker runner copies only the server bundle and
+  // static assets instead of the whole node_modules tree.
+  output: "standalone",
   reactStrictMode: true,
   // astronomy-engine publishes an ESM entry whose package metadata does not
   // mark that file as ESM. Bundle it so Vercel never asks Node to load the

@@ -1,0 +1,16 @@
+.git
+.github
+.next
+.vercel
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+e2e
+test-fixtures
+docs
+outputs
+playwright-report
+test-results
+coverage
