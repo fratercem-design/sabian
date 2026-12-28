@@ -1,0 +1,27 @@
+.git
+.github
+.next
+.vercel
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+e2e
+# test-fixtures stays in the context: next build type-checks the test and
+# script files that import from it, so excluding it fails the build.
+docs
+# The book, its page renders and the native app shells live in this repo but
+# are not part of the website.
+outputs
+tmp
+android
+ios
+mobile
+dist-mobile
+e2e-mobile
+assets
+store-assets
+playwright-report
+test-results
+coverage
