@@ -10,11 +10,17 @@ function req(headers: Record<string, string>): NextRequest {
 // Save and restore rather than delete: the variable may be set in the ambient
 // environment, and clobbering it would leak into unrelated tests.
 const originalHops = process.env.TRUSTED_PROXY_HOPS;
+const originalFlyApp = process.env.FLY_APP_NAME;
 afterEach(() => {
   if (originalHops === undefined) {
     delete process.env.TRUSTED_PROXY_HOPS;
   } else {
     process.env.TRUSTED_PROXY_HOPS = originalHops;
+  }
+  if (originalFlyApp === undefined) {
+    delete process.env.FLY_APP_NAME;
+  } else {
+    process.env.FLY_APP_NAME = originalFlyApp;
   }
 });
 
@@ -99,6 +105,30 @@ describe("getClientKey", () => {
       "x-forwarded-for": "1.1.1.1, 2.2.2.2",
     });
     expect(getClientKey(r).key).toBe("203.0.113.7");
+  });
+});
+
+describe("getClientKey on Fly", () => {
+  it("trusts fly-client-ip when the runtime says we are on Fly", () => {
+    process.env.FLY_APP_NAME = "sabian";
+    expect(getClientKey(req({ "fly-client-ip": "203.0.113.7" }))).toEqual({
+      key: "203.0.113.7",
+      source: "trusted",
+    });
+  });
+
+  it("does NOT trust fly-client-ip anywhere else", () => {
+    delete process.env.FLY_APP_NAME;
+    const { source } = getClientKey(req({ "fly-client-ip": "203.0.113.7" }));
+    expect(source).toBe("untrusted");
+  });
+
+  // Off Vercel, Vercel's header is just another value the client chose.
+  it("ignores a client-sent x-vercel-forwarded-for", () => {
+    process.env.FLY_APP_NAME = "sabian";
+    const r = req({ "fly-client-ip": "203.0.113.7", "x-vercel-forwarded-for": "1.1.1.1" });
+    expect(getClientKey(r)).toEqual({ key: "203.0.113.7", source: "trusted" });
+    expect(getClientKey(req({ "x-vercel-forwarded-for": "1.1.1.1" })).source).toBe("untrusted");
   });
 });
 

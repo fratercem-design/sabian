@@ -74,10 +74,15 @@ export interface ClientKey {
 /**
  * Derive a rate-limit key from a request.
  *
- * Only two sources are trusted, in order:
+ * On Fly (FLY_APP_NAME is set by the runtime) the only trusted source is
+ * `fly-client-ip`: Fly's proxy sets it, and the app's port is not reachable
+ * any other way. Every other header is client-settable there, Vercel's
+ * included, so none of them is consulted.
+ *
+ * Elsewhere, only two sources are trusted, in order:
  *
  *  1. `x-vercel-forwarded-for` — set by Vercel's edge, which strips any
- *     client-supplied copy. This is the deployment target.
+ *     client-supplied copy.
  *  2. `x-forwarded-for`, but ONLY when TRUSTED_PROXY_HOPS declares how many
  *     proxies sit in front. We then take the rightmost hop the client could
  *     not have appended. Leftmost is always attacker-controlled.
@@ -87,6 +92,13 @@ export interface ClientKey {
  * is already covered by TRUSTED_PROXY_HOPS.
  */
 export function getClientKey(request: NextRequest): ClientKey {
+  if (process.env.FLY_APP_NAME) {
+    const fly = request.headers.get("fly-client-ip")?.trim();
+    return fly
+      ? { key: fly, source: "trusted" }
+      : { key: "__untrusted__", source: "untrusted" };
+  }
+
   const vercel = request.headers.get("x-vercel-forwarded-for")?.trim();
   if (vercel) return { key: vercel, source: "trusted" };
 
@@ -112,14 +124,14 @@ function applyRateLimit(request: NextRequest): NextResponse | null {
   // bucket, throttling all legitimate users collectively while an attacker
   // escapes by sending a header. So the untrusted path gets its own
   // high-capacity global ceiling instead: still bounded, but it does not
-  // strangle normal traffic. On Vercel this path is unreachable; reaching it
-  // means the deployment is misconfigured, so say so loudly.
+  // strangle normal traffic. On Vercel and Fly real visitors never land here;
+  // reaching it means the deployment is misconfigured, so say so loudly.
   const limiter = source === "trusted" ? defaultRateLimiter : untrustedFallbackLimiter;
   if (source === "untrusted" && process.env.NODE_ENV === "production" && !warnedUntrusted) {
     warnedUntrusted = true;
     console.error(
-      "[rate-limit] No trusted client IP source. Expected x-vercel-forwarded-for, " +
-        "or set TRUSTED_PROXY_HOPS when behind your own proxy. " +
+      "[rate-limit] No trusted client IP source. Expected x-vercel-forwarded-for on Vercel " +
+        "or fly-client-ip on Fly, or set TRUSTED_PROXY_HOPS when behind your own proxy. " +
         "Falling back to a single global ceiling — per-client limiting is NOT active."
     );
   }
