@@ -105,7 +105,7 @@ test("complete journey with saved-data comparison: landing → reading → reloa
   await expect(page.getByText("Time zone", { exact: true })).toBeVisible();
   await openTechnicalDetails(page);
   await expect(page.getByText("Resolved before submission")).toBeVisible();
-  await expect(page.getByText("51.5074°, -0.1278°")).toBeVisible(); // London lat/lon
+  await expect(page.getByText("51.5085°, -0.1257°")).toBeVisible(); // London lat/lon
   await expect(page.getByLabel("Resolved birth time details").getByText("Europe/London")).toBeVisible();
   await expect(page.getByText("+01:00")).toBeVisible(); // BST historical offset on 1990-06-15
   await expect(page.getByText("1990-06-15T13:30:00.000Z")).toBeVisible(); // resolved UTC instant

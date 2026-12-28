@@ -22,7 +22,7 @@ const CHECK_LABELS: Record<string, string> = {
   symbolContentReady: "360 project-owned original degree images loaded, validated, and human-editorially reviewed",
   storyLiveVerified: "Story provider live-verified with a controlled call",
   imageLiveVerified: "Artwork provider live-verified with a controlled call",
-  geocodingOperational: "Birthplace resolution operational (fixture or live-verified)",
+  geocodingOperational: "Birthplace resolution operational (bundled city list or live-verified)",
   databaseProductionVerified: "Production database (PostgreSQL) live-tested",
 };
 

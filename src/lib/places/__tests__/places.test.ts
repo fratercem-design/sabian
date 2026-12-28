@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  LocalPlaceSearchProvider,
+  WorldPlaceSearchProvider,
   createPlaceSearchProvider,
   selectPlaceSearchProvider,
 } from "@/lib/places/provider";
+import { GET } from "@/app/api/places/route";
 import { LivePlaceSearchProvider } from "@/lib/places/live-provider";
+import { resolvePlace } from "@/lib/places/resolve";
+import type { PlaceResult } from "@/lib/types";
 import { isValidTimezone, localToUtc } from "@/lib/time/birthtime";
 import { PLACES } from "@/lib/places/place-index";
 
@@ -379,8 +382,39 @@ describe("LivePlaceSearchProvider (Task 7)", () => {
 });
 
 describe("selectPlaceSearchProvider (Task 7)", () => {
-  it("returns LocalPlaceSearchProvider by default", () => {
+  it("searches the world city list by default", async () => {
     const provider = selectPlaceSearchProvider();
-    expect(provider).toBeInstanceOf(LocalPlaceSearchProvider);
+    expect(provider).toBeInstanceOf(WorldPlaceSearchProvider);
+    const [chicago] = await provider.search("Chicago");
+    expect(chicago).toMatchObject({ displayName: "Chicago", region: "Illinois", timezone: "America/Chicago" });
+  });
+});
+
+describe("GET /api/places", () => {
+  const search = async (q: string) => {
+    const response = await GET(new Request(`http://localhost/api/places?q=${encodeURIComponent(q)}`));
+    return ((await response.json()) as { results: PlaceResult[] }).results;
+  };
+
+  it("offers places that resolve to exactly what was shown", async () => {
+    const results = await search("Houston, TX");
+    expect(results[0]).toMatchObject({ displayName: "Houston", region: "Texas", timezone: "America/Chicago" });
+    expect(await resolvePlace(results[0].id)).toEqual(results[0]);
+  });
+
+  it("finds the examples the form itself suggests", async () => {
+    expect((await search("London, England"))[0]).toMatchObject({ region: "England", timezone: "Europe/London" });
+    expect((await search("London, Ontario"))[0]).toMatchObject({ region: "Ontario", timezone: "America/Toronto" });
+  });
+
+  it("does not offer the made-up test towns, though their ids still resolve", async () => {
+    expect(await search("Testvale")).toEqual([]);
+    expect(await resolvePlace("testvale-fict")).toMatchObject({ displayName: "Testvale" });
+  });
+});
+
+describe("resolvePlace", () => {
+  it.each(["", "gn-0", "gn-999999999999", "nowhere"])("resolves nothing for %j", async (id) => {
+    expect(await resolvePlace(id)).toBeNull();
   });
 });

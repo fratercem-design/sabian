@@ -73,11 +73,12 @@ function geocodingStatus(): ProviderStatus {
   }
   return {
     interfaceName: "PlaceSearchProvider",
-    implementation: "LocalPlaceSearchProvider (deterministic place index)",
+    implementation: "WorldPlaceSearchProvider (bundled GeoNames city list, CC BY 4.0)",
     kind: "local-verified",
     envVars: ["GEOCODING_API_URL"],
     externalData: "None in local mode. A live provider would send only the free-text query.",
-    readinessNote: "Deterministic fixture index; a live provider can be enabled via GEOCODING_API_URL.",
+    readinessNote:
+      "Covers towns of about 1,000 people and up, with no key or quota. A live provider can be enabled via GEOCODING_API_URL.",
   };
 }
 

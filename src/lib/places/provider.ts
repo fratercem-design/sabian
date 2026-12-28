@@ -2,10 +2,10 @@
  * PlaceSearchProvider — resolves a free-text birthplace query into a
  * structured PlaceResult (canonical name, coordinates, IANA time zone).
  *
- * The demo provider uses the deterministic local place index, so the product
- * works with no API key. A live provider (e.g. Open-Meteo Geocoding or
- * Photon) can be added behind the same interface without touching the rest
- * of the application; it would send ONLY the free-text query to the external
+ * The default provider searches a world city list bundled with the app, so
+ * the product works with no API key and the query never leaves this server. A
+ * live provider (e.g. Open-Meteo Geocoding or Photon) can be configured behind
+ * the same interface; it sends ONLY the free-text query to the external
  * service.
  */
 
@@ -29,6 +29,26 @@ function normalize(query: string): string {
   return query.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/**
+ * About 172,000 cities and towns from GeoNames. The list is loaded by the first
+ * search, so pages that never look up a birthplace do not pay for it.
+ */
+export class WorldPlaceSearchProvider implements PlaceSearchProvider {
+  async search(query: string, limit = 6): Promise<PlaceResult[]> {
+    const { searchWorldPlaces } = await import("@/lib/places/world-index");
+    return searchWorldPlaces(query, limit);
+  }
+
+  async getById(id: string): Promise<PlaceResult | null> {
+    const { getWorldPlace } = await import("@/lib/places/world-index");
+    return getWorldPlace(id);
+  }
+}
+
+/**
+ * The original 33 hand-picked places, including made-up test towns. No longer
+ * searched by the site; kept so that its fixed ids keep resolving.
+ */
 export class LocalPlaceSearchProvider implements PlaceSearchProvider {
   async search(query: string, limit = 6): Promise<PlaceResult[]> {
     const q = normalize(query);
@@ -61,11 +81,11 @@ export function createPlaceSearchProvider(): LocalPlaceSearchProvider {
 /**
  * Select the place search provider from environment configuration.
  * When GEOCODING_API_URL is configured, returns a live provider.
- * Otherwise returns the deterministic local place index (default).
+ * Otherwise returns the bundled world city list (default).
  */
 export function selectPlaceSearchProvider(): PlaceSearchProvider {
   if (env.GEOCODING_API_URL) {
     return new LivePlaceSearchProvider();
   }
-  return new LocalPlaceSearchProvider();
+  return new WorldPlaceSearchProvider();
 }

@@ -127,6 +127,9 @@ the license/hash gate is satisfied.
 - astronomy-engine — MIT (Don Cross)
 - moment-timezone / moment — MIT
 - node:sqlite — built into Node.js
+- GeoNames city list (`datasets/world-places.json`) — CC BY 4.0, https://www.geonames.org.
+  Credit and a link to the licence are required and appear on the Methodology page; keep
+  them there. The changes made to the data are listed in `scripts/build-world-places.ts`.
 - Next.js — MIT; React — MIT; Tailwind CSS — MIT
 - The demo fixture records themselves: original editorial material written for this
   project; you may use them within this project while it remains in testing phase.

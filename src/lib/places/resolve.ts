@@ -9,10 +9,10 @@
  *   1. A signed live place token (server-issued, HMAC-verified). Live geocoding
  *      results carry these; the exact server-validated place is recovered and
  *      client-supplied coordinates/timezones are never trusted.
- *   2. The selected provider's stable-id lookup (local fixture index, or any
- *      future provider that supports id lookup).
- *   3. The local fixture index as a final fallback, so demo fixture ids always
- *      resolve even when a live provider is configured.
+ *   2. The selected provider's stable-id lookup (the bundled world city list,
+ *      or any future provider that supports id lookup).
+ *   3. The original fixture index as a final fallback, so its fixed ids always
+ *      resolve whichever provider is configured.
  *
  * Returns null when the place cannot be resolved; callers surface that as a
  * 400 "could not be resolved" error rather than proceeding with guesses.

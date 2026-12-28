@@ -30,8 +30,8 @@ No prices, checkout flows, subscriptions, or payment credentials exist.
    and its tests are not.
 3. **Live image provider** — which provider, image size/format, moderation policy, and the
    artwork cache/retry strategy. The `ImageGenerationProvider` interface is ready.
-4. **Place search in production** — geocoding provider choice, rate limits, and the
-   minimum-fields contract (only the free-text query may leave the server).
+4. **Place search in production** — decided: a city list bundled with the app
+   (`docs/decisions/0002-bundled-city-list.md`), so nothing leaves the server.
 5. **PostgreSQL migration** — the `Db` interface is provider-agnostic; production will need
    the PostgreSQL implementation, migrations tooling, and connection management.
 6. **Retention policy** — confirm `READING_RETENTION_DAYS`; decide whether saved readings

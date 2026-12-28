@@ -17,6 +17,7 @@
     "validate:symbols": "tsx scripts/validate-symbols.ts",
     "verify:rights": "tsx scripts/verify-corpus-rights.ts",
     "import:symbols": "tsx scripts/import-symbols.ts",
+    "build:places": "tsx scripts/build-world-places.ts",
     "goldmaster:generate": "node scripts/generate-goldmaster.mjs",
     "cleanup:readings": "tsx scripts/cleanup-readings.ts",
     "migrate:postgres": "tsx scripts/migrate-sqlite-to-postgres.ts",

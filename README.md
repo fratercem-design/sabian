@@ -69,7 +69,7 @@ Environment variables (server-side only, never in the browser):
 | `MONETIZATION_ENABLED` | `false` | Must stay `false` until a payment provider exists |
 | `TEXT_PROVIDER` | `mock` | `mock` (deterministic) or a live provider name |
 | `IMAGE_PROVIDER` | `mock` | `mock` (deterministic SVG) or a live provider name |
-| `GEOCODING_API_URL` / `GEOCODING_API_KEY` | unset | Optional live geocoding |
+| `GEOCODING_API_URL` / `GEOCODING_API_KEY` | unset | Optional outside geocoder; the bundled city list needs neither |
 | `PLACE_TOKEN_SECRET` | development-only default | Required unique 32+ character secret for live geocoding in production |
 
 See [`.env.example`](.env.example) for the full annotated template. Never commit real
@@ -80,7 +80,7 @@ credentials.
 ```
 src/
   app/                  Next.js App Router pages + API routes
-    api/places          Place search (deterministic local index in demo mode)
+    api/places          Place search (bundled world city list)
     api/readings        Create reading (POST) — body-only birth data, random IDs
     api/readings/[id]   Get (GET) / Delete (DELETE)
     reading/new         Multi-step birth-data form
@@ -95,7 +95,7 @@ src/
                         MIT), DeltaT, sidereal time, obliquity, Asc/MC,
                         documented Placidus houses, Sabian degree convention
     time/               Historical time-zone resolution (moment-timezone, IANA data)
-    places/             PlaceSearchProvider (local index in demo mode)
+    places/             PlaceSearchProvider (bundled GeoNames city list)
     sabian/             Symbol schema, active project-owned dataset, validation
     interpretation/     InterpretationProvider + Zod contract
     image/              ImageGenerationProvider + shared visual style
@@ -113,7 +113,8 @@ The product is not hard-wired to any AI company. Each capability sits behind an 
 
 - `ChartCalculationProvider` — deterministic; astronomy-engine (MIT) isolated so it can be
   replaced or commercially licensed.
-- `PlaceSearchProvider` — demo: local index; live: a geocoding API behind the same interface.
+- `PlaceSearchProvider` — a bundled world city list (GeoNames, CC BY 4.0; refresh it with
+  `npm run build:places`); optionally a geocoding API behind the same interface.
 - `InterpretationProvider` — demo: deterministic mock; live: an LLM selected via
   `TEXT_PROVIDER`, output validated with Zod (one retry, then graceful failure).
 - `ImageGenerationProvider` — demo: deterministic SVG emblem; live: image API behind the

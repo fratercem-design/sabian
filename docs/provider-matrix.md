@@ -22,7 +22,7 @@ Status of every provider. **Derived from actual configuration and wiring**
 | Provider | Interface | Current implementation | Kind | Env vars | Data sent externally |
 | --- | --- | --- | --- | --- | --- |
 | Astrology (chart) | `ChartCalculationProvider` | `AstronomyEngineChartProvider` (astronomy-engine, MIT) | local-verified | — | None — all calculation is local and deterministic |
-| Geocoding | `PlaceSearchProvider` | `LocalPlaceSearchProvider` (deterministic place index) | local-verified | `GEOCODING_API_URL`, `GEOCODING_API_KEY`, `GEOCODING_PROVIDER` | None locally; a live provider sends only the free-text query |
+| Geocoding | `PlaceSearchProvider` | `WorldPlaceSearchProvider` (bundled GeoNames city list) | local-verified | `GEOCODING_API_URL`, `GEOCODING_API_KEY`, `GEOCODING_PROVIDER` | None locally; a live provider sends only the free-text query |
 | Historical timezone | `TimeZoneResolver` (`lib/time/birthtime.ts`) | moment-timezone with bundled IANA tz database | local-verified | — | None — IANA data is bundled locally |
 | Degree-image content | `SabianDataset` (`lib/sabian`) | **360 of 360** project-owned original images | local-verified | `SABIAN_DATASET_PATH` | None |
 | Story generation | `InterpretationProvider` | `MockInterpretationProvider` (deterministic demo story) | mock | `TEXT_PROVIDER`, `TEXT_API_KEY`, `TEXT_MODEL` | None (mock); live sends validated chart JSON + symbol records |
@@ -39,8 +39,8 @@ Because live geocoding APIs are search-based and expose no stable id, live resul
 are returned to the client as **server-signed place tokens** (HMAC-SHA256,
 `lib/places/place-token.ts`). The review and creation endpoints verify the token
 and recover the exact server-validated place — client-supplied coordinates and
-timezones are never trusted. Local fixture results keep their stable ids and resolve
-server-side via the place index. A mocked end-to-end journey test
+timezones are never trusted. Results from the bundled city list carry stable GeoNames
+ids and resolve server-side; the ids of the original fixture index still resolve too. A mocked end-to-end journey test
 (`src/lib/places/__tests__/live-journey.integration.test.ts`) proves search → review
 → create all agree.
 

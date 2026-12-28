@@ -63,8 +63,8 @@ export default function PrivacyPage() {
             <h2 className="font-display text-2xl font-medium text-gold-300">What external providers receive</h2>
             <p className="mt-3">
               Provider use depends on the mode shown in the reading. In demo mode, place search,
-              chart calculation, text generation, and artwork use deterministic fixtures. When
-              live providers are enabled, each receives only the minimum required:
+              chart calculation, text generation, and artwork all run on this service and nothing
+              is sent out. When live providers are enabled, each receives only the minimum required:
             </p>
             <ul className="mt-3 list-disc space-y-2 pl-6">
               <li><strong className="text-gold-300">Geocoding:</strong> the free-text birthplace query, nothing else.</li>

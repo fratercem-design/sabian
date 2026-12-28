@@ -22,7 +22,7 @@ privacy/monetization groundwork.
 │ PlaceSearch   │ ChartCalc     │ Interpretation│ ImageGen     │
 │ Provider      │ Provider      │ Provider      │ Provider     │
 │ (interface)   │ (interface)   │ (interface)   │ (interface)  │
-│  └ local index│  └ astronomy- │  └ mock (demo)│  └ mock SVG  │
+│  └ city list  │  └ astronomy- │  └ mock (demo)│  └ mock SVG  │
 │                │    engine     │  └ live (env) │  └ live (env)│
 ├───────────────┴───────────────┴───────────────┴──────────────┤
 │ ReadingRepository → node:sqlite | pg connection pool      │
@@ -31,9 +31,9 @@ privacy/monetization groundwork.
 
 ## The seven stages of a reading
 
-1. **Resolving birthplace** — `PlaceSearchProvider.search()`/`getById()`. Demo mode uses a
-   deterministic local index of real cities + fictional test identities. A live provider
-   would receive only the free-text query.
+1. **Resolving birthplace** — `PlaceSearchProvider.search()`/`getById()`. By default this
+   searches a world city list bundled with the app (GeoNames, about 172,000 places). A live
+   provider, if configured, would receive only the free-text query.
 2. **Converting historical time** — `localToUtc()` uses moment-timezone with the full IANA
    database: the UTC offset that *actually applied* at the birthplace on the birth date
    (LMT, DST transitions, zone redefinitions included). Never today's rules. Unknown-time

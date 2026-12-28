@@ -6,7 +6,7 @@ This report assesses the location resolution, geocoding, and timezone calculatio
 
 | Capability | Status | Provider / Implementation | External Data Sent |
 | :--- | :--- | :--- | :--- |
-| **Place Search (Geocoding)** | **Fixture-based (Default)** | `LocalPlaceSearchProvider` (curated index of 30+ locations) | None |
+| **Place Search (Geocoding)** | **Live (Default)** | `WorldPlaceSearchProvider` (about 172,000 places from GeoNames, bundled) | None |
 | **Live Geocoding Adapter** | **Ready (Unwired)** | `LivePlaceSearchProvider` (`GEOCODING_API_URL`) | Free-text query only |
 | **Timezone Resolution** | **Live** | `moment-timezone` with bundled IANA tz database | None (local evaluation) |
 | **Historical UTC Offset** | **Live** | Evaluated for exact historical date & time | None |
@@ -55,7 +55,7 @@ Every property is independently validated:
 
 ## 2. Edge Case Verification & Testing
 
-Comprehensive automated tests in `src/lib/places/__tests__/places.test.ts` (22 tests) and `src/lib/time/birthtime.test.ts` (19 tests) verify critical edge cases:
+Automated tests in `src/lib/places/__tests__/` and `src/lib/time/birthtime.test.ts` verify critical edge cases. `world-index.test.ts` covers what visitors type into the birthplace search; the coordinates quoted below are those of the original fixture index used by `places.test.ts`.
 
 ### A. Duplicate City Names Across Different Countries & States
 - **London**: Disambiguated between London, England, UK (`Europe/London`, lat 51.5074) and London, Ontario, Canada (`America/Toronto`, lat 42.9849).
@@ -82,14 +82,12 @@ Comprehensive automated tests in `src/lib/places/__tests__/places.test.ts` (22 t
 
 ---
 
-## 3. Coverage Evaluation & Beta Recommendations
+## 3. Coverage
 
-### Current Demonstration Coverage (Static Place Index)
-- **Strengths**: 100% deterministic, zero network dependencies, zero privacy leakage, covers key world capitals and all test suites.
-- **Limitation**: Only contains ~30 pre-indexed cities. Real users born in unlisted cities or small towns cannot find their birthplace in pure fixture mode.
+- **What is covered**: every GeoNames populated place with more than about 1,000 people, plus seats of local government, in 246 countries and territories. Each carries coordinates to four decimals and an IANA time zone that the chart calculation knows.
+- **What is not**: smaller villages, hospitals and street addresses. The form suggests the nearest larger town. Within the same time zone that only shifts the Ascendant and houses slightly.
+- **Former names**: old and foreign names (Bombay, Saigon, Leningrad) are searchable for places of 15,000 people and up. A country that no longer exists is ignored rather than blocking the match ("Prague, Czechoslovakia").
+- **Privacy**: the search runs on this server. Nothing the visitor types is sent to an outside service.
+- **Updating the list**: `npm run build:places` downloads the current GeoNames files and rewrites `datasets/world-places.json`. Place ids are GeoNames ids, so they stay the same between updates.
 
-### Requirement for Closed Beta
-For a closed beta with real users outside the curated test cities:
-1. **Live Geocoding Provider**: Configure `GEOCODING_API_URL` (e.g., Open-Meteo Geocoding API at `https://geocoding-api.open-meteo.com/v1/search` or a private Photon/Nominatim instance).
-2. **Privacy Assurance**: The `LivePlaceSearchProvider` ensures only the raw search query string is transmitted to the external geocoder. No personal identifiers (name, birth date, birth time) ever leave the application.
-3. **Fallback Strategy**: If the live geocoder is unreachable or times out (10s limit), the system can fall back to the static local index.
+An outside geocoder can still be configured with `GEOCODING_API_URL`; it receives only the free-text query. See `docs/decisions/0002-bundled-city-list.md` for why it is not needed.

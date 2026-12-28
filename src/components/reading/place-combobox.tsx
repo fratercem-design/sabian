@@ -220,7 +220,7 @@ export function PlaceCombobox({
         ? `${results.length} ${results.length === 1 ? "place" : "places"} found. ` +
           "Use the up and down arrow keys to review them, then Enter to choose."
         : state.kind === "empty"
-          ? "No matching places. Try a city name, or add a country."
+          ? "No matching places. Try a city name, or add a country. If your town is not listed, choose the nearest larger one."
           : state.kind === "failed"
             ? "Place search could not be reached. Your text has been kept — choose Retry to search again."
             : selected
@@ -313,7 +313,8 @@ export function PlaceCombobox({
       {state.kind === "empty" && (
         <p className="mt-3 text-[13px] text-silver-moon">
           No matching places. Try a city name, or add a country — for example
-          &ldquo;London, England&rdquo; or &ldquo;London, Ontario&rdquo;.
+          &ldquo;London, England&rdquo; or &ldquo;London, Ontario&rdquo;. If your town
+          isn&rsquo;t listed, choose the nearest larger one.
         </p>
       )}
 
