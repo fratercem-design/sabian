@@ -26,10 +26,12 @@ ENV PORT=3000
 RUN groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs nextjs
 
-# This app ships no public/ directory; its only bulky asset, the Sabian
-# dataset, is imported into the bundle rather than served as a file.
+# Standalone output leaves out public/ and .next/static, so copy both. public/
+# holds only the app icons; the symbol dataset is imported into the bundle
+# rather than served as a file.
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 USER nextjs
 EXPOSE 3000
